@@ -1,0 +1,74 @@
+﻿@page
+@{
+    //Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Tableau de bord";
+}
+
+<h1 class="text-center mb-5 text-primary">
+    <i class="bi bi-speedometer2"></i> Tableau de bord Administrateur
+</h1>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow border-0 rounded-4 p-4 text-center card-dashboard">
+            <i class="bi bi-tags fs-1 mb-3 text-gradient"></i>
+            <h3 class="mb-2">Gérer les Catégories</h3>
+            <p>Ajouter, modifier ou supprimer des catégories de produits.</p>
+            <a class="btn btn-gradient" asp-page="/Admin/Categories/Index">
+                Accéder
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow border-0 rounded-4 p-4 text-center card-dashboard">
+            <i class="bi bi-box-seam fs-1 mb-3 text-gradient"></i>
+            <h3 class="mb-2">Gérer les Produits</h3>
+            <p>Ajouter, modifier ou supprimer des produits.</p>
+            <a class="btn btn-gradient" asp-page="/Admin/Produits/Index">
+                Accéder
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Inclusion Bootstrap Icons si non déjà présent -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+<style>
+    /* Dégradé pour boutons et icônes */
+    .text-gradient {
+        background: linear-gradient(90deg, #5c6bc0, #7e57c2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .btn-gradient {
+        background: linear-gradient(90deg, #5c6bc0, #7e57c2);
+        border: none;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 30px;
+        transition: 0.3s;
+    }
+
+        .btn-gradient:hover {
+            background: linear-gradient(90deg, #3f51b5, #6a1b9a);
+            transform: scale(1.05);
+            color: #fff;
+        }
+
+    /* Cartes du tableau de bord */
+    .card-dashboard {
+        transition: 0.3s;
+    }
+
+        .card-dashboard:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+
+        .card-dashboard p {
+            color: #555;
+        }
+</style>

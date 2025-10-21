@@ -1,0 +1,142 @@
+﻿@page "{id}"
+@model DetailProduitModel
+
+<div style="padding: 30px 20px; background: #f5f5f5; min-height: calc(100vh - 70px);">
+    <div style="max-width: 1200px; margin: 0 auto;">
+
+        @if (Model.Produit == null)
+        {
+            <!-- PRODUIT NON TROUVÉ -->
+            <div style="background: white; border-radius: 8px; padding: 60px 20px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                <i class="bi bi-exclamation-triangle" style="font-size: 48px; color: #dc3545; display: block; margin-bottom: 20px;"></i>
+                <h2 style="color: #333; margin-bottom: 20px;">Produit non trouvé</h2>
+                <a asp-page="/Index" class="btn" style="background: #FF6B6B; color: white; padding: 12px 30px; border-radius: 4px; text-decoration: none; font-weight: 600;">
+                    <i class="bi bi-arrow-left"></i> Retour à la boutique
+                </a>
+            </div>
+        }
+        else
+        {
+            <!-- PRODUIT TROUVÉ -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+
+                <!-- IMAGE GAUCHE -->
+                <div>
+                    <img src="@Model.Produit.ImageUrl"
+                         alt="@Model.Produit.Nom"
+                         style="width: 100%; height: 400px; object-fit: cover; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                </div>
+
+                <!-- INFOS DROITE -->
+                <div>
+                    <!-- CATÉGORIE BADGE -->
+                    <span style="display: inline-block; background: #FFB800; color: white; padding: 6px 15px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 15px;">
+                        <i class="bi bi-tag"></i> @Model.Produit.Categorie?.Nom
+                    </span>
+
+                    <!-- NOM -->
+                    <h1 style="font-size: 32px; font-weight: bold; margin: 15px 0; color: #333;">
+                        @Model.Produit.Nom
+                    </h1>
+
+                    <!-- DESCRIPTION -->
+                    <p style="font-size: 15px; color: #666; margin-bottom: 20px; line-height: 1.6;">
+                        @Model.Produit.Description
+                    </p>
+
+                    <!-- PRIX & STOCK -->
+                    <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-left: 4px solid #FFB800;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div>
+                                <p style="font-size: 12px; color: #999; text-transform: uppercase; margin-bottom: 8px; font-weight: 600;">Prix</p>
+                                <h2 style="color: #FF6B6B; font-weight: bold; margin: 0; font-size: 28px;">
+                                    @Model.Produit.Prix.ToString("0.00") DH
+                                </h2>
+                            </div>
+                            <div>
+                                <p style="font-size: 12px; color: #999; text-transform: uppercase; margin-bottom: 8px; font-weight: 600;">Stock disponible</p>
+                                <h2 style="font-weight: bold; margin: 0; font-size: 28px; color: @(Model.Produit.Stock > 0 ? "#28a745" : "#dc3545");">
+                                    @if (Model.Produit.Stock > 0)
+                                    {
+                                        <span>@Model.Produit.Stock article@(Model.Produit.Stock > 1 ? "s" : "")</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Rupture</span>
+                                    }
+                                </h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AJOUTER AU PANIER -->
+                    @if (Model.Produit.Stock > 0)
+                    {
+                        <form method="post" style="background: white; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                            <!-- CHAMP CACHÉ -->
+                            <input type="hidden" asp-for="ProduitId" value="@Model.Produit.Id">
+
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; font-weight: 600; color: #333; margin-bottom: 10px;">Quantité:</label>
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <button type="button" onclick="decreaseQty()" class="btn" style="background: #f0f0f0; border: none; color: #333; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 18px;">
+                                        −
+                                    </button>
+                                    <input asp-for="Quantite" type="number"
+                                           id="quantityInput"
+                                           min="1"
+                                           max="@Model.Produit.Stock"
+                                           style="width: 60px; padding: 10px; border: 1px solid #ddd; border-radius: 4px; text-align: center; font-weight: 600; font-size: 16px;"
+                                           value="1">
+                                    <button type="button" onclick="increaseQty()" class="btn" style="background: #f0f0f0; border: none; color: #333; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 18px;">
+                                        +
+                                    </button>
+                                    <span style="color: #999; margin-left: auto; font-size: 13px;">Max: @Model.Produit.Stock</span>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn" style="width: 100%; padding: 14px; background: #FF6B6B; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 16px; transition: all 0.3s; margin-bottom: 12px;"
+                                    onmouseover="this.style.background='#E85555';"
+                                    onmouseout="this.style.background='#FF6B6B';">
+                                <i class="bi bi-cart-plus"></i> Ajouter au panier
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <button class="btn" style="width: 100%; padding: 14px; background: #ccc; color: #999; border: none; border-radius: 4px; cursor: not-allowed; font-weight: 600; font-size: 16px; margin-bottom: 12px;">
+                            <i class="bi bi-x-circle"></i> Rupture de stock
+                        </button>
+                    }
+
+                    <!-- BOUTON RETOUR -->
+                    <a asp-page="/Index" class="btn" style="display: block; width: 100%; padding: 14px; background: white; color: #333; border: 2px solid #e0e0e0; border-radius: 4px; text-decoration: none; font-weight: 600; text-align: center; transition: all 0.3s; cursor: pointer;"
+                       onmouseover="this.style.borderColor='#FF6B6B'; this.style.color='#FF6B6B';"
+                       onmouseout="this.style.borderColor='#e0e0e0'; this.style.color='#333';">
+                        <i class="bi bi-arrow-left"></i> Retour à la boutique
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- SCRIPTS -->
+<script>
+    function increaseQty() {
+        const input = document.getElementById('quantityInput');
+        const max = parseInt(input.max);
+        let value = parseInt(input.value) + 1;
+        if (value <= max) {
+            input.value = value;
+        }
+    }
+
+    function decreaseQty() {
+        const input = document.getElementById('quantityInput');
+        let value = parseInt(input.value) - 1;
+        if (value >= 1) {
+            input.value = value;
+        }
+    }
+</script>

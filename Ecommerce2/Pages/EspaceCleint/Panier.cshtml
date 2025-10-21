@@ -1,0 +1,126 @@
+﻿@page
+@model PanierModel
+
+<div style="padding: 30px 20px; background: #f5f5f5; min-height: calc(100vh - 70px);">
+    <div style="max-width: 1200px; margin: 0 auto;">
+
+        <!-- TITRE -->
+        <h1 style="margin-bottom: 30px; font-weight: bold; color: #333;">
+            <i class="bi bi-cart-fill"></i> Mon Panier
+        </h1>
+
+        @if (Model.LignesPanier == null || Model.LignesPanier.Count == 0)
+        {
+            <!-- PANIER VIDE -->
+            <div style="background: white; padding: 60px 20px; border-radius: 8px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                <i class="bi bi-basket" style="font-size: 64px; color: #ddd; display: block; margin-bottom: 20px;"></i>
+                <p style="font-size: 18px; color: #999; margin-bottom: 20px;">Votre panier est vide</p>
+                <a asp-page="/Index" class="btn" style="background: #FF6B6B; color: white; padding: 12px 30px; border-radius: 4px; text-decoration: none; font-weight: 600;">
+                    <i class="bi bi-shop"></i> Continuer les achats
+                </a>
+            </div>
+        }
+        else
+        {
+            <div style="display: grid; grid-template-columns: 1fr 350px; gap: 20px;">
+
+                <!-- TABLEAU PRODUITS -->
+                <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead style="background: #f8f9fa; border-bottom: 2px solid #e0e0e0;">
+                            <tr>
+                                <th style="padding: 15px; text-align: left; font-weight: 600; color: #333;">Produit</th>
+                                <th style="padding: 15px; text-align: center; font-weight: 600; color: #333;">Prix</th>
+                                <th style="padding: 15px; text-align: center; font-weight: 600; color: #333;">Quantité</th>
+                                <th style="padding: 15px; text-align: center; font-weight: 600; color: #333;">Total</th>
+                                <th style="padding: 15px; text-align: center; font-weight: 600; color: #333;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ligne in Model.LignesPanier)
+                            {
+                                <tr style="border-bottom: 1px solid #e0e0e0;">
+                                    <td style="padding: 15px; color: #333; font-weight: 500;">@ligne.NomProduit</td>
+                                    <td style="padding: 15px; text-align: center; color: #666;">@ligne.Prix.ToString("0.00") DH</td>
+                                    <td style="padding: 15px; text-align: center;">
+                                        <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                            <!-- BOUTON RETIRER -->
+                                            <form method="post" asp-page-handler="Retirer" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="ProduitId" value="@ligne.ProduitId">
+                                                <button type="submit" class="btn btn-sm" style="background: #f0f0f0; border: none; color: #333; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: 600;">
+                                                    −
+                                                </button>
+                                            </form>
+
+                                            <span style="min-width: 30px; text-align: center; font-weight: 600;">@ligne.Quantite</span>
+
+                                            <!-- BOUTON AJOUTER -->
+                                            <form method="post" asp-page-handler="Ajouter" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="ProduitId" value="@ligne.ProduitId">
+                                                <button type="submit" class="btn btn-sm" style="background: #f0f0f0; border: none; color: #333; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: 600;">
+                                                    +
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                    <td style="padding: 15px; text-align: center; color: #FF6B6B; font-weight: bold;">@ligne.SousTotal.ToString("0.00") DH</td>
+                                    <td style="padding: 15px; text-align: center;">
+                                        <!-- BOUTON SUPPRIMER -->
+                                        <form method="post" asp-page-handler="Supprimer" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="ProduitId" value="@ligne.ProduitId">
+                                            <button type="submit" class="btn btn-sm" style="background: #FF6B6B; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: 600;"
+                                                    onclick="return confirm('Supprimer cet article?')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- RÉSUMÉ COMMANDE (SIDEBAR) -->
+                <div style="background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); height: fit-content;">
+                    <h4 style="font-weight: 600; margin-bottom: 20px; color: #333;">Résumé</h4>
+
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #e0e0e0;">
+                        <span style="color: #666;">Livraison:</span>
+                        <span style="font-weight: bold; color: #28a745;">Gratuit</span>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #FFB800; font-size: 18px;">
+                        <span style="font-weight: bold; color: #333;">Total:</span>
+                        <span style="font-weight: bold; color: #FF6B6B;">@Model.Total.ToString("0.00") DH</span>
+                    </div>
+
+                    <button style="width: 100%; padding: 12px; background: #FF6B6B; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; margin-bottom: 10px; transition: all 0.3s;"
+                            onmouseover="this.style.background='#E85555';"
+                            onmouseout="this.style.background='#FF6B6B';">
+                        <i class="bi bi-credit-card"></i> Passer la commande
+                    </button>
+
+                    <a asp-page="/Index" style="display: block; width: 100%; padding: 12px; background: #f0f0f0; color: #333; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; text-decoration: none; text-align: center; margin-bottom: 10px; transition: all 0.3s;"
+                       onmouseover="this.style.background='#e0e0e0';"
+                       onmouseout="this.style.background='#f0f0f0';">
+                        <i class="bi bi-arrow-left"></i> Continuer
+                    </a>
+
+                    <!-- BOUTON VIDER PANIER -->
+                    <form method="post" asp-page-handler="Vider">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" style="width: 100%; padding: 12px; background: white; color: #FF6B6B; border: 2px solid #FF6B6B; border-radius: 4px; cursor: pointer; font-weight: 600; transition: all 0.3s;"
+                                onclick="return confirm('Vider le panier?')"
+                                onmouseover="this.style.background='#FFE6E6';"
+                                onmouseout="this.style.background='white';">
+                            <i class="bi bi-trash"></i> Vider le panier
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+</div>

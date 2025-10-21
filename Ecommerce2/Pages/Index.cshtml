@@ -1,0 +1,120 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Boutique";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-light" style="background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <div class="container-fluid" style="padding: 12px 30px;">
+            <div style="display: flex; align-items: center; gap: 15px; width: 100%;">
+
+                <!-- LOGO -->
+                <a asp-page="Index" style="color: #333; text-decoration: none; font-weight: bold; font-size: 22px; flex-shrink: 0;">
+                    <i class="bi bi-shop"></i> E-Shop
+                </a>
+
+                <!-- DROPDOWN CATÉGORIES -->
+                <select class="form-select" style="width: auto; flex-shrink: 0;" onchange="if(this.value) window.location='?categorieId=' + this.value; else window.location='/';">
+                    <option value="">-- Catégories --</option>
+                    @foreach (var cat in Model.Categories)
+                    {
+                        <option value="@cat.Id" selected="@(Model.CategorieId == cat.Id)">@cat.Nom</option>
+                    }
+                </select>
+
+                <!-- BARRE RECHERCHE -->
+                <form method="get" style="display: flex; gap: 8px; flex: 1;">
+                    <input type="text" name="search" class="form-control" placeholder="Rechercher..."
+                           value="@Model.Search" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px;">
+                    <button type="submit" class="btn" style="background: #FF6B6B; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 600; white-space: nowrap;">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </form>
+
+                <!-- ICÔNE PANIER -->
+                <a asp-page="/EspaceCleint/Panier" style="color: #333; text-decoration: none; display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                    <i class="bi bi-cart-fill" style="font-size: 24px;"></i>
+                    <span style="font-weight: 600; font-size: 14px;">Panier</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENU -->
+    <div style="padding: 20px; background: #f5f5f5; min-height: calc(100vh - 70px);">
+        <div style="max-width: 100%;">
+
+            <!-- GRILLE PRODUITS -->
+            @if (Model.Produits.Count == 0)
+            {
+                <div style="background: white; padding: 60px 20px; border-radius: 8px; text-align: center; color: #999;">
+                    <i class="bi bi-inbox" style="font-size: 48px; display: block; margin-bottom: 15px;"></i>
+                    <p style="font-size: 16px; font-weight: 600;">Aucun produit trouvé</p>
+                </div>
+            }
+            else
+            {
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px;">
+                    @foreach (var produit in Model.Produits)
+                    {
+                        <a asp-page="/EspaceCleint/DetailProduit" asp-route-id="@produit.Id"
+                           style="text-decoration: none; color: #333; cursor: pointer; display: block;">
+                            <div style="border: 1px solid #e0e0e0; transition: all 0.3s; background: white; border-radius: 6px; overflow: hidden; height: 100%;"
+                                 onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.12)'; this.style.transform='translateY(-3px)';"
+                                 onmouseout="this.style.boxShadow='none'; this.style.transform='translateY(0)';">
+
+                                <!-- IMAGE -->
+                                <img src="@produit.ImageUrl" alt="@produit.Nom"
+                                     style="height: 140px; width: 100%; object-fit: cover; display: block;">
+
+                                <div style="padding: 10px;">
+                                    <!-- CATÉGORIE -->
+                                    <span style="display: inline-block; background: #FFB800; color: white; padding: 3px 8px; border-radius: 16px; font-size: 10px; font-weight: 600; margin-bottom: 6px;">
+                                        @produit.Categorie.Nom
+                                    </span>
+
+                                    <!-- NOM -->
+                                    <h6 style="font-weight: 600; margin: 6px 0; font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                        @produit.Nom
+                                    </h6>
+
+                                    <!-- PRIX -->
+                                    <p style="font-size: 15px; color: #FF6B6B; font-weight: bold; margin: 8px 0;">
+                                        @produit.Prix.ToString("0.00") DH
+                                    </p>
+
+                                    <!-- STOCK -->
+                                    <p style="font-size: 11px; color: @(produit.Stock > 0 ? "#28a745" : "#FF6B6B");">
+                                        @if (produit.Stock > 0)
+                                        {
+                                            <span><i class="bi bi-check-circle"></i> @produit.Stock article@(produit.Stock > 1 ? "s" : "") restant@(produit.Stock > 1 ? "s" : "")</span>
+                                        }
+                                        else
+                                        {
+                                            <span><i class="bi bi-x-circle"></i> Rupture</span>
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
